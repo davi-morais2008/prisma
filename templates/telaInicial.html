@@ -16,7 +16,7 @@ Página Inicial
     </div>
 
     <div class="home__order-filters">
-        <input type="text" id="search-bar" name="search-bar" class="home__search-bar" placeholder="Buscar máquina...">
+        <input type="text" id="search-bar" name="search-bar" class="home__search-bar" placeholder="Buscar por responsável...">
         <div class="order-filter-buttons">
             <a href="/telaInicial/filtro/Preventiva" class="filter-button">Preventiva</a>
             <a href="/telaInicial/filtro/Preditiva" class="filter-button">Preditiva</a>
@@ -28,18 +28,6 @@ Página Inicial
             </a>
         </div>
     </div>
-
-    {% with messages = get_flashed_messages(with_categories=true) %}
-    {% if messages %}
-    {% for category, message in messages %}
-    <div class="alert alert-{{ category if category != 'error' else 'danger' }} alert-dismissible fade show"
-        role="alert">
-        {{ message }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-    {% endfor %}
-    {% endif %}
-    {% endwith %}
 
     <!-- SELETOR TIPO SLIDE (TABS) -->
     <div class="home__view-switcher" role="tablist" aria-label="Alternar tipo de ordem">
@@ -80,7 +68,7 @@ Página Inicial
             {% if (perfil in ['admin', 'root'] and status in ['ativa', 'pendente'])
             or (os.cpf == user and status == 'ativa') %}
             {% set ns_os.encontrou = true %}
-            <article class="work-order work-order--baixa" id_order="{{ os.id_ordem }}" tabindex="0">
+            <article class="work-order work-order--baixa" id_order="{{ os.id_ordem }}" tabindex="0" data-responsavel="{{os.tecnico_responsavel}}">
                 <header class="work-order__header">
                     <h3 class="work-order__title">Ordem #{{ os.id_ordem }}</h3>
                     <span class="work-order__badge {{ 'work-order__badge--pendente' if status == 'pendente' else '' }}">
@@ -112,10 +100,18 @@ Página Inicial
             {% endfor %}
 
             {% if not ns_os.encontrou %}
-            <div class="home__empty-state">
-                <span class="material-symbols-outlined" aria-hidden="true">assignment_turned_in</span>
-                <p>Nenhuma ordem de serviço ativa no momento.</p>
-            </div>
+                <div class="home__empty-state">
+                    <span class="material-symbols-outlined" aria-hidden="true">search_check</span>
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% if messages %}
+                            {% for category, message in messages %}
+                                <p>{{message}}</p>
+                            {% endfor %}
+                        {% else %}
+                            <p>Nenhuma ordem de serviço ativa no momento.</p>
+                        {% endif %}
+                    {% endwith %}
+                </div>
             {% endif %}
         </div>
     </section>
@@ -136,7 +132,7 @@ Página Inicial
             {% for insp in ordens_inspecao %}
             {% if insp.status_inspecao and (user_rbac in ['admin', 'root'] or insp.cpf == user) %}
             {% set ns_insp.encontrou = true %}
-            <article class="work-order work-order--inspecao" id_inspecao="{{ insp.id_ordem_inspecao }}" tabindex="0">
+            <article class="work-order work-order--inspecao" id_inspecao="{{ insp.id_ordem_inspecao }}" tabindex="0" data-responsavel="{{ insp.nome_solicitante }}">
                 <header class="work-order__header">
                     <h3 class="work-order__title">Inspeção #{{ insp.id_ordem_inspecao }}</h3>
                     <span class="work-order__badge work-order__badge--inspecao">{{insp.status_inspecao}}</span>
@@ -184,7 +180,7 @@ Página Inicial
 
         <div class="order-details__container">
             <header class="order-details__header">
-                <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Logo PRISMA"
+                <img src="static/src/img/EmblemaPrisma.png" alt="Logo PRISMA"
                     class="order-details__logo">
                 <h2 class="order-details__title" id="inspectionModalTitle">ORDEM DE INSPEÇÃO</h2>
                 <button type="button" class="order-details__close-btn" id="btnCloseInspection" title="Fechar">
@@ -548,8 +544,10 @@ Página Inicial
 
                     <!-- EXECUÇÃO DA MANUTENÇÃO E DESTINAÇÃO -->
                     <section class="order-details__section" id="execute-OS-section">
+                        <h2 class="order-details__section-title">EXECUÇÃO</h2>
+                        <!-- CONTAINER APENAS DOS CAMPOS (aplique o display: none neste ID) -->
                         <div id="campos_execucao">
-                            <h2 class="order-details__section-title">EXECUÇÃO</h2>
+                            
 
                             <div class="order-details__card-group">
                                 <div class="order-details__form-group">

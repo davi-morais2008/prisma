@@ -44,16 +44,27 @@ Usuários
             Nenhum usuário encontrado.
         </div>
     </div>
+            
+    <section class="users__container" aria-labelledby="usersGroupTitle">
+        <header class="users__group-header">
+            <div class="users__group-title-wrapper">
+                <span class="material-symbols-outlined users__group-icon" aria-hidden="true">group</span>
+                <h2 class="users__group-title" id="usersGroupTitle">Usuários Cadastrados</h2>
+            </div>
+        </header>
 
-    <section class="user-list">
-        {% for usuario in usuarios %}
-        {% if usuario.rbac != 'root' %}
-        <article class="user-card {% if usuario.status_usuario != 'Ativo' %}user-card--inactive{% endif %}"
-            data-nome="{{ usuario.nome }}" data-cargo="{{ usuario.rbac }}" data-status="{{ usuario.status_usuario }}">
-
-            <img class="user-card__avatar"
-                src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80"
-                alt="Foto de perfil">
+        <div class="user-list">
+            {% set ns_users = namespace(encontrou=false) %}
+            {% for usuario in usuarios %}
+                {% if usuario.rbac != 'root' %}
+                {% set ns_users.encontrou = true %}
+                <article class="user-card {% if not usuario.status_usuario %}user-card--inactive{% endif %}"
+                        data-nome="{{ usuario.nome }}"
+                        data-cargo="{{ usuario.rbac }}">
+                    
+                    <img class="user-card__avatar"
+                        src="static/src/img/Profile_avatar_placeholder_large.png"
+                        alt="Foto de perfil">
 
             <div class="user-card__info">
                 <div class="user-card__header">
@@ -94,9 +105,18 @@ Usuários
         <p class="user-list__empty">Nenhum usuário cadastrado.</p>
         {% endfor %}
 
-        <p id="sem-resultados" class="user-list__empty" style="display: none;">
-            Nenhum usuário encontrado para este filtro.
-        </p>
+            {% if not ns_users.encontrou %}
+                <div class="users__empty-state">
+                    <span class="material-symbols-outlined" aria-hidden="true">person_off</span>
+                    <p>Nenhum usuário cadastrado.</p>
+                </div>
+            {% endif %}
+
+            <div id="sem-resultados-lista" class="users__empty-state" style="display: none;">
+                <span class="material-symbols-outlined" aria-hidden="true">search_off</span>
+                <p>Nenhum usuário encontrado para este filtro.</p>
+            </div>
+        </div>
     </section>
 </main>
 
