@@ -212,6 +212,8 @@ def filtrar_ordens(tipo):
     falhas = listar_falhas()
     maquinas = consultar_maquinas()
     tipo_maquinas = listar_tipos_maquina()
+    ordens_inspec = consultar_ordens_inspecao()
+
 
     if session.get('user_rbac') == 'root':
         ordens_filtradas = ordens
@@ -238,7 +240,7 @@ def filtrar_ordens(tipo):
         falhas=falhas,
         maquinas=maquinas,
         tipo_maquinas=tipo_maquinas,
-        ordens_inspecao=ordens_inspec
+        ordens_inspecao = ordens_inspec
     )
 
 
